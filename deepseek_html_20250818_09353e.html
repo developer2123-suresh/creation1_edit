@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creation Editor</title>
+    <link rel="icon" href="one.jpeg" style="border-radius: 50%;">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --dark-color: #2b2d42;
+            --light-color: #f8f9fa;
+            --success-color: #4cc9f0;
+            --warning-color: #f72585;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .editor-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Toolbar Styles */
+        .toolbar {
+            width: 240px;
+            background: white;
+            padding: 15px;
+            border-right: 1px solid #e1e5eb;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--box-shadow);
+            z-index: 10;
+        }
+
+        .toolbar-header {
+            padding: 10px 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #e1e5eb;
+        }
+
+        .toolbar-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .toolbar-header h3 i {
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        .tool-section {
+            margin-bottom: 20px;
+        }
+
+        .tool-section h4 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #6c757d;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tool-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .tool-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            background: white;
+            border: 1px solid #e1e5eb;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .tool-button i {
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: var(--dark-color);
+        }
+
+        .tool-button:hover {
+            background: #f8f9fa;
+            border-color: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .tool-button.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .tool-button.active i {
+            color: white;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: #e9ecef;
+            position: relative;
+        }
+
+        .canvas-header {
+            padding: 12px 20px;
+            background: white;
+            border-bottom: 1px solid #e1e5eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            z-index: 5;
+        }
+
+        .canvas-title {
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .canvas-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-button {
+            padding: 6px 12px;
+            background: white;
+            border: 1px solid #e1e5eb;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .action-button i {
+            margin-right: 5px;
+        }
+
+        .action-button:hover {
+            background: #f8f9fa;
+        }
+
+        .action-button.primary {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .action-button.primary:hover {
+            background: var(--secondary-color);
+        }
+
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        #design-canvas {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Properties Panel */
+        .properties-panel {
+            width: 280px;
+            background: white;
+            padding: 15px;
+            border-left: 1px solid #e1e5eb;
+            overflow-y: auto;
+            box-shadow: var(--box-shadow);
+            z-index: 10;
+        }
+
+        .property-group {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e1e5eb;
+        }
+
+        .property-group:last-child {
+            border-bottom: none;
+        }
+
+        .property-group h4 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .property-group h4 i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+
+        .property-row {
+            margin-bottom: 12px;
+        }
+
+        .property-row label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 5px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .property-row input[type="text"],
+        .property-row input[type="number"],
+        .property-row select,
+        .property-row textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #e1e5eb;
+            border-radius: var(--border-radius);
+            font-size: 13px;
+            transition: var(--transition);
+        }
+
+        .property-row input[type="text"]:focus,
+        .property-row input[type="number"]:focus,
+        .property-row select:focus,
+        .property-row textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(72, 149, 239, 0.2);
+        }
+
+        .property-row textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .color-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .color-row input[type="color"] {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #e1e5eb;
+            border-radius: 4px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .checkbox-row label {
+            margin: 0;
+            margin-left: 8px;
+            font-size: 13px;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            cursor: pointer;
+        }
+
+        /* Layers Panel */
+        .layers-panel {
+            flex: 1;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            margin-bottom: 5px;
+            background: white;
+            border: 1px solid #e1e5eb;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 13px;
+        }
+
+        .layer-item:hover {
+            background: #f8f9fa;
+        }
+
+        .layer-item.active {
+            background: #e6f0ff;
+            border-color: var(--accent-color);
+        }
+
+        .layer-item i {
+            margin-right: 8px;
+            color: #6c757d;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 1200px) {
+            .toolbar {
+                width: 200px;
+            }
+            .properties-panel {
+                width: 240px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .toolbar {
+                width: 180px;
+                padding: 10px;
+            }
+            .properties-panel {
+                width: 220px;
+                padding: 10px;
+            }
+        }
+
+        /* Mobile-specific styles */
+        @media (max-width: 767px) {
+            .editor-container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .toolbar, 
+            .properties-panel {
+                width: 100% !important;
+                position: fixed;
+                z-index: 100;
+                height: auto;
+                max-height: 50vh;
+                overflow-y: auto;
+                display: none;
+            }
+
+            .toolbar {
+                bottom: 0;
+                left: 0;
+                border-top: 1px solid #e1e5eb;
+                border-right: none;
+            }
+
+            .properties-panel {
+                top: 0;
+                right: 0;
+                border-left: none;
+                border-bottom: 1px solid #e1e5eb;
+            }
+
+            .canvas-area {
+                margin-top: 50px;
+                margin-bottom: 50px;
+            }
+
+            .canvas-header {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                z-index: 90;
+            }
+
+            .canvas-container {
+                padding: 10px;
+            }
+
+            #design-canvas {
+                width: 100% !important;
+                height: auto !important;
+            }
+
+            /* Mobile controls */
+            .mobile-controls {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                background: white;
+                padding: 10px;
+                justify-content: space-around;
+                border-top: 1px solid #e1e5eb;
+                z-index: 95;
+            }
+
+            .mobile-control-btn {
+                background: var(--primary-color);
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+            }
+
+            /* Panel toggle buttons */
+            .panel-toggle {
+                display: inline-block;
+                margin-left: 10px;
+                background: none;
+                border: none;
+                color: var(--primary-color);
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="editor-container">
+        <!-- Left Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-header">
+                <h3><i class="fas fa-palette"></i> Design Tools</h3>
+            </div>
+
+            <div class="tool-section">
+                <h4>Elements</h4>
+                <div class="tool-buttons">
+                    <button class="tool-button" id="add-text" title="Add Text">
+                        <i class="fas fa-font"></i>
+                        <span>Text</span>
+                    </button>
+                    <button class="tool-button" id="add-rectangle" title="Add Rectangle">
+                        <i class="far fa-square"></i>
+                        <span>Rectangle</span>
+                    </button>
+                    <button class="tool-button" id="add-circle" title="Add Circle">
+                        <i class="far fa-circle"></i>
+                        <span>Circle</span>
+                    </button>
+                    <button class="tool-button" id="add-image" title="Add Image">
+                        <i class="far fa-image"></i>
+                        <span>Image</span>
+                    </button>
+                    <button class="tool-button" id="drawing-mode">
+                        <i class="fas fa-pencil-alt"></i>
+                        <span>Draw</span>
+                      </button>
+                </div>
+            </div>
+
+            <div class="tool-section">
+                <h4>Actions</h4>
+                <div class="tool-buttons">
+                    <button class="tool-button" id="undo-btn" title="Undo">
+                        <i class="fas fa-undo"></i>
+                        <span>Undo</span>
+                    </button>
+                    <button class="tool-button" id="redo-btn" title="Redo">
+                        <i class="fas fa-redo"></i>
+                        <span>Redo</span>
+                    </button>
+                    <button class="tool-button" id="load-templates" title="Templates">
+                        <i class="fas fa-layer-group"></i>
+                        <span>Templates</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tool-section">
+                <h4>Layers</h4>
+                <div class="layers-panel" id="layers-list">
+                    <!-- Layers will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Canvas Area -->
+        <div class="canvas-area">
+            <div class="canvas-header">
+                <div class="canvas-title">My Design</div>
+                <div class="canvas-actions">
+                    <button id="save-design" class="action-button">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button id="export-png" class="action-button primary">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button class="panel-toggle" id="toggle-toolbar" title="Toggle Toolbar">
+                        <i class="fas fa-tools"></i>
+                    </button>
+                    <button class="panel-toggle" id="toggle-properties" title="Toggle Properties">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="canvas-container">
+                <canvas id="design-canvas" width="800" height="600"></canvas>
+            </div>
+        </div>
+
+        <!-- Right Properties Panel -->
+        <div class="properties-panel">
+            <div class="property-group">
+                <h4><i class="fas fa-sliders-h"></i> Properties</h4>
+                <div id="properties-form">
+                    <p style="font-size: 13px; color: #6c757d;">Select an object to edit properties</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize canvas with explicit textBaseline setting
+        const canvas = new fabric.Canvas('design-canvas', {
+            backgroundColor: '#ffffff',
+            preserveObjectStacking: true
+        });
+
+        // Set default text properties to avoid the "alphabetical" warning
+        fabric.Textbox.prototype.set({
+            textBaseline: 'alphabetic'
+        });
+
+        // Undo/Redo functionality
+        const history = [];
+        let historyIndex = -1;
+
+        function logHistory() {
+            history.length = historyIndex + 1;
+            history.push(JSON.stringify(canvas.toJSON()));
+            historyIndex++;
+            updateUndoRedoButtons();
+        }
+
+        function updateUndoRedoButtons() {
+            document.getElementById('undo-btn').disabled = historyIndex <= 0;
+            document.getElementById('redo-btn').disabled = historyIndex >= history.length - 1;
+        }
+
+        function undo() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                canvas.loadFromJSON(history[historyIndex], () => canvas.renderAll());
+            }
+        }
+
+        function redo() {
+            if (historyIndex < history.length - 1) {
+                historyIndex++;
+                canvas.loadFromJSON(history[historyIndex], () => canvas.renderAll());
+            }
+        }
+
+        // Event listeners for canvas changes
+        canvas.on('object:modified', logHistory);
+        canvas.on('object:added', logHistory);
+        canvas.on('object:removed', logHistory);
+
+        document.getElementById('drawing-mode').addEventListener('click', function() {
+            canvas.isDrawingMode = !canvas.isDrawingMode;
+            this.classList.toggle('active');
+        });
+
+        // Add elements with proper textBaseline setting
+        document.getElementById('add-text').addEventListener('click', function() {
+            const text = new fabric.Textbox('Double click to edit', {
+                left: 100,
+                top: 100,
+                width: 150,
+                fontSize: 20,
+                fill: '#000000',
+                fontFamily: 'Poppins',
+                textBaseline: 'alphabetic' // Explicitly set the correct value
+            });
+            canvas.add(text);
+            canvas.setActiveObject(text);
+            updateLayers();
+        });
+
+        document.getElementById('add-rectangle').addEventListener('click', function() {
+            const rect = new fabric.Rect({
+                left: 100,
+                top: 100,
+                width: 100,
+                height: 100,
+                fill: '#4361ee',
+                stroke: '#3a0ca3',
+                strokeWidth: 2
+            });
+            canvas.add(rect);
+            canvas.setActiveObject(rect);
+            updateLayers();
+        });
+
+        document.getElementById('add-circle').addEventListener('click', function() {
+            const circle = new fabric.Circle({
+                left: 100,
+                top: 100,
+                radius: 50,
+                fill: '#f72585',
+                stroke: '#b5179e',
+                strokeWidth: 2
+            });
+            canvas.add(circle);
+            canvas.setActiveObject(circle);
+            updateLayers();
+        });
+
+        document.getElementById('add-image').addEventListener('click', function() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    fabric.Image.fromURL(event.target.result, function(img) {
+                        img.set({
+                            left: 100,
+                            top: 100,
+                            scaleX: 0.5,
+                            scaleY: 0.5
+                        });
+                        canvas.add(img);
+                        canvas.setActiveObject(img);
+                        updateLayers();
+                    });
+                };
+                reader.readAsDataURL(file);
+            };
+            
+            input.click();
+        });
+
+        // Update layers panel
+        function updateLayers() {
+            const layersList = document.getElementById('layers-list');
+            layersList.innerHTML = '';
+            
+            canvas.getObjects().forEach((obj, index) => {
+                const layerItem = document.createElement('div');
+                layerItem.className = 'layer-item';
+                if (canvas.getActiveObject() === obj) {
+                    layerItem.classList.add('active');
+                }
+                
+                // Determine icon based on object type
+                let iconClass = 'fa-question';
+                if (obj.type === 'textbox') iconClass = 'fa-font';
+                else if (obj.type === 'rect') iconClass = 'fa-square';
+                else if (obj.type === 'circle') iconClass = 'fa-circle';
+                else if (obj.type === 'image') iconClass = 'fa-image';
+                
+                layerItem.innerHTML = `
+                    <i class="fas ${iconClass}"></i>
+                    ${obj.type || 'Object'} ${index + 1}
+                `;
+                
+                layerItem.addEventListener('click', function() {
+                    canvas.setActiveObject(obj);
+                    updatePropertiesPanel();
+                    updateLayers();
+                });
+                
+                layersList.appendChild(layerItem);
+            });
+        }
+
+        // Update properties panel
+        function updatePropertiesPanel() {
+            const activeObject = canvas.getActiveObject();
+            const propertiesForm = document.getElementById('properties-form');
+            
+            if (!activeObject) {
+                propertiesForm.innerHTML = '<p style="font-size: 13px; color: #6c757d;">Select an object to edit properties</p>';
+                return;
+            }
+            
+            let html = `
+                <div class="property-row">
+                    <label>Position</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label>X</label>
+                            <input type="number" id="pos-x" value="${Math.round(activeObject.left)}">
+                        </div>
+                        <div>
+                            <label>Y</label>
+                            <input type="number" id="pos-y" value="${Math.round(activeObject.top)}">
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            if (activeObject.type === 'textbox') {
+                html += `
+                    <div class="property-row">
+                        <label>Text Content</label>
+                        <textarea id="text-content" rows="2">${activeObject.text}</textarea>
+                    </div>
+                    <div class="property-row">
+                        <label>Font Family</label>
+                        <select id="font-family">
+                            <option value="Poppins">Poppins</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Courier New">Courier New</option>
+                            <option value="Georgia">Georgia</option>
+                        </select>
+                    </div>
+                    <div class="property-row">
+                        <label>Font Size</label>
+                        <input type="range" id="font-size" min="8" max="120" value="${activeObject.fontSize}">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>8px</span>
+                            <span id="font-size-value">${activeObject.fontSize}px</span>
+                            <span>120px</span>
+                        </div>
+                    </div>
+                    <div class="property-row">
+                        <label>Text Color</label>
+                        <div class="color-row">
+                            <input type="color" id="text-color" value="${activeObject.fill}">
+                            <span>${activeObject.fill}</span>
+                        </div>
+                    </div>
+                    <div class="property-row">
+                        <label>Text Alignment</label>
+                        <select id="text-align">
+                            <option value="left">Left</option>
+                            <option value="center">Center</option>
+                            <option value="right">Right</option>
+                            <option value="justify">Justify</option>
+                        </select>
+                    </div>
+                    <div class="property-row">
+                        <label>Text Style</label>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="text-bold" ${activeObject.fontWeight === 'bold' ? 'checked' : ''}>
+                            <label for="text-bold">Bold</label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="text-italic" ${activeObject.fontStyle === 'italic' ? 'checked' : ''}>
+                            <label for="text-italic">Italic</label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="text-underline" ${activeObject.underline ? 'checked' : ''}>
+                            <label for="text-underline">Underline</label>
+                        </div>
+                    </div>
+                `;
+                
+                // Set current values
+                setTimeout(() => {
+                    document.getElementById('font-family').value = activeObject.fontFamily || 'Poppins';
+                    document.getElementById('text-align').value = activeObject.textAlign || 'left';
+                }, 0);
+            } 
+            else if (activeObject.type === 'rect' || activeObject.type === 'circle') {
+                html += `
+                    <div class="property-row">
+                        <label>Fill Color</label>
+                        <div class="color-row">
+                            <input type="color" id="shape-color" value="${activeObject.fill}">
+                            <span>${activeObject.fill}</span>
+                        </div>
+                    </div>
+                    <div class="property-row">
+                        <label>Border Color</label>
+                        <div class="color-row">
+                            <input type="color" id="stroke-color" value="${activeObject.stroke || '#000000'}">
+                            <span>${activeObject.stroke || '#000000'}</span>
+                        </div>
+                    </div>
+                    <div class="property-row">
+                        <label>Border Width</label>
+                        <input type="range" id="stroke-width" min="0" max="10" value="${activeObject.strokeWidth || 0}">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>0px</span>
+                            <span id="stroke-width-value">${activeObject.strokeWidth || 0}px</span>
+                            <span>10px</span>
+                        </div>
+                    </div>
+                `;
+                
+                if (activeObject.type === 'rect') {
+                    html += `
+                        <div class="property-row">
+                            <label>Size</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
+                                    <label>Width</label>
+                                    <input type="number" id="width" value="${Math.round(activeObject.width)}">
+                                </div>
+                                <div>
+                                    <label>Height</label>
+                                    <input type="number" id="height" value="${Math.round(activeObject.height)}">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } 
+                else if (activeObject.type === 'circle') {
+                    html += `
+                        <div class="property-row">
+                            <label>Radius</label>
+                            <input type="number" id="radius" value="${Math.round(activeObject.radius)}">
+                        </div>
+                    `;
+                }
+            }
+            else if (activeObject.type === 'image') {
+                html += `
+                    <div class="property-row">
+                        <label>Opacity</label>
+                        <input type="range" id="opacity" min="0" max="1" step="0.1" value="${activeObject.opacity || 1}">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>0%</span>
+                            <span id="opacity-value">${Math.round((activeObject.opacity || 1) * 100)}%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    <div class="property-row">
+                        <label>Scale</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label>Width</label>
+                                <input type="number" id="scale-x" step="0.1" value="${activeObject.scaleX.toFixed(1)}">
+                            </div>
+                            <div>
+                                <label>Height</label>
+                                <input type="number" id="scale-y" step="0.1" value="${activeObject.scaleY.toFixed(1)}">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            propertiesForm.innerHTML = html;
+            
+            // Add event listeners to properties
+            document.getElementById('pos-x')?.addEventListener('change', function(e) {
+                activeObject.set('left', parseInt(e.target.value));
+                canvas.renderAll();
+            });
+            
+            document.getElementById('pos-y')?.addEventListener('change', function(e) {
+                activeObject.set('top', parseInt(e.target.value));
+                canvas.renderAll();
+            });
+            
+            if (activeObject.type === 'textbox') {
+                document.getElementById('text-content').addEventListener('input', function(e) {
+                    activeObject.set('text', e.target.value);
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('font-family').addEventListener('change', function(e) {
+                    activeObject.set('fontFamily', e.target.value);
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('text-align').addEventListener('change', function(e) {
+                    activeObject.set('textAlign', e.target.value);
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('text-bold').addEventListener('change', function(e) {
+                    activeObject.set('fontWeight', e.target.checked ? 'bold' : 'normal');
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('text-italic').addEventListener('change', function(e) {
+                    activeObject.set('fontStyle', e.target.checked ? 'italic' : 'normal');
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('text-underline').addEventListener('change', function(e) {
+                    activeObject.set('underline', e.target.checked);
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('font-size').addEventListener('input', function(e) {
+                    activeObject.set('fontSize', parseInt(e.target.value));
+                    document.getElementById('font-size-value').textContent = e.target.value + 'px';
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('text-color').addEventListener('input', function(e) {
+                    activeObject.set('fill', e.target.value);
+                    e.target.nextElementSibling.textContent = e.target.value;
+                    canvas.renderAll();
+                });
+            } 
+            else if (activeObject.type === 'rect' || activeObject.type === 'circle') {
+                document.getElementById('shape-color').addEventListener('input', function(e) {
+                    activeObject.set('fill', e.target.value);
+                    e.target.nextElementSibling.textContent = e.target.value;
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('stroke-color').addEventListener('input', function(e) {
+                    activeObject.set('stroke', e.target.value);
+                    e.target.nextElementSibling.textContent = e.target.value;
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('stroke-width').addEventListener('input', function(e) {
+                    activeObject.set('strokeWidth', parseInt(e.target.value));
+                    document.getElementById('stroke-width-value').textContent = e.target.value + 'px';
+                    canvas.renderAll();
+                });
+                
+                if (activeObject.type === 'rect') {
+                    document.getElementById('width').addEventListener('change', function(e) {
+                        activeObject.set('width', parseInt(e.target.value));
+                        canvas.renderAll();
+                    });
+                    
+                    document.getElementById('height').addEventListener('change', function(e) {
+                        activeObject.set('height', parseInt(e.target.value));
+                        canvas.renderAll();
+                    });
+                } 
+                else if (activeObject.type === 'circle') {
+                    document.getElementById('radius').addEventListener('change', function(e) {
+                        activeObject.set('radius', parseInt(e.target.value));
+                        canvas.renderAll();
+                    });
+                }
+            }
+            else if (activeObject.type === 'image') {
+                document.getElementById('opacity').addEventListener('input', function(e) {
+                    activeObject.set('opacity', parseFloat(e.target.value));
+                    document.getElementById('opacity-value').textContent = Math.round(parseFloat(e.target.value) * 100) + '%';
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('scale-x').addEventListener('change', function(e) {
+                    activeObject.set('scaleX', parseFloat(e.target.value));
+                    canvas.renderAll();
+                });
+                
+                document.getElementById('scale-y').addEventListener('change', function(e) {
+                    activeObject.set('scaleY', parseFloat(e.target.value));
+                    canvas.renderAll();
+                });
+            }
+        }
+
+        // Export as PNG
+        document.getElementById('export-png').addEventListener('click', function() {
+            const link = document.createElement('a');
+            link.download = 'design.png';
+            link.href = canvas.toDataURL({
+                format: 'png',
+                quality: 1
+            });
+            link.click();
+        });
+
+        // Save design (JSON)
+        document.getElementById('save-design').addEventListener('click', function() {
+            const designJson = JSON.stringify(canvas.toJSON());
+            const blob = new Blob([designJson], {type: 'application/json'});
+            const link = document.createElement('a');
+            link.download = 'design.json';
+            link.href = URL.createObjectURL(blob);
+            link.click();
+        });
+
+        async function loadTemplates() {
+            // Local template data
+            const templates = [
+                {
+                    name: "Social Media Post",
+                    width: 800,
+                    height: 800,
+                    background: "#ffffff",
+                    objects: [
+                        {
+                            type: "rect",
+                            left: 50,
+                            top: 50,
+                            width: 700,
+                            height: 700,
+                            fill: "#f8f9fa",
+                            stroke: "#e1e5eb",
+                            strokeWidth: 1
+                        },
+                        {
+                            type: "textbox",
+                            text: "Your Title Here",
+                            left: 100,
+                            top: 100,
+                            width: 600,
+                            fontSize: 64,
+                            fill: "#4361ee",
+                            fontFamily: "Poppins",
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            textBaseline: "alphabetic"
+                        },
+                        {
+                            type: "textbox",
+                            text: "Your subtitle or description goes here",
+                            left: 100,
+                            top: 200,
+                            width: 600,
+                            fontSize: 24,
+                            fill: "#6c757d",
+                            fontFamily: "Poppins",
+                            textAlign: "center",
+                            textBaseline: "alphabetic"
+                        }
+                    ]
+                },
+                {
+                    name: "Business Card",
+                    width: 350,
+                    height: 200,
+                    background: "#ffffff",
+                    objects: [
+                        {
+                            type: "rect",
+                            left: 0,
+                            top: 0,
+                            width: 350,
+                            height: 50,
+                            fill: "#4361ee"
+                        },
+                        {
+                            type: "textbox",
+                            text: "Your Name",
+                            left: 20,
+                            top: 60,
+                            fontSize: 20,
+                            fill: "#2b2d42",
+                            fontFamily: "Poppins",
+                            fontWeight: "bold",
+                            textBaseline: "alphabetic"
+                        },
+                        {
+                            type: "textbox",
+                            text: "Job Title",
+                            left: 20,
+                            top: 90,
+                            fontSize: 14,
+                            fill: "#6c757d",
+                            fontFamily: "Poppins",
+                            textBaseline: "alphabetic"
+                        },
+                        {
+                            type: "textbox",
+                            text: "Contact Info",
+                            left: 20,
+                            top: 130,
+                            fontSize: 12,
+                            fill: "#2b2d42",
+                            fontFamily: "Poppins",
+                            textBaseline: "alphabetic"
+                        }
+                    ]
+                },
+                {
+                    name: "Blog Header",
+                    width: 800,
+                    height: 400,
+                    background: "#ffffff",
+                    objects: [
+                        {
+                            type: "rect",
+                            left: 0,
+                            top: 0,
+                            width: 800,
+                            height: 400,
+                            fill: "#4895ef",
+                            opacity: 0.8
+                        },
+                        {
+                            type: "textbox",
+                            text: "Blog Post Title",
+                            left: 50,
+                            top: 150,
+                            width: 700,
+                            fontSize: 48,
+                            fill: "#ffffff",
+                            fontFamily: "Poppins",
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            shadow: "rgba(0,0,0,0.3) 2px 2px 4px",
+                            textBaseline: "alphabetic"
+                        }
+                    ]
+                }
+            ];
+            
+            const templateList = document.createElement('div');
+            templateList.style.position = 'absolute';
+            templateList.style.backgroundColor = 'white';
+            templateList.style.padding = '15px';
+            templateList.style.border = '1px solid #e1e5eb';
+            templateList.style.borderRadius = '8px';
+            templateList.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
+            templateList.style.zIndex = '1000';
+            templateList.style.width = '300px';
+            templateList.style.maxHeight = '400px';
+            templateList.style.overflow = 'auto';
+            
+            const header = document.createElement('h4');
+            header.textContent = 'Choose a Template';
+            header.style.marginBottom = '10px';
+            header.style.fontSize = '16px';
+            header.style.color = 'var(--dark-color)';
+            templateList.appendChild(header);
+            
+            templates.forEach(template => {
+                const item = document.createElement('div');
+                item.className = 'layer-item';
+                item.style.marginBottom = '8px';
+                item.innerHTML = `
+                    <i class="fas fa-layer-group" style="margin-right: 8px;"></i>
+                    ${template.name}
+                `;
+                
+                item.addEventListener('click', () => {
+                    canvas.clear();
+                    canvas.setWidth(template.width);
+                    canvas.setHeight(template.height);
+                    canvas.setBackgroundColor(template.background, () => canvas.renderAll());
+                    
+                    template.objects.forEach(obj => {
+                        let fabricObj;
+                        if (obj.type === 'textbox') {
+                            fabricObj = new fabric.Textbox(obj.text, obj);
+                        } else if (obj.type === 'rect') {
+                            fabricObj = new fabric.Rect(obj);
+                        } else if (obj.type === 'circle') {
+                            fabricObj = new fabric.Circle(obj);
+                        }
+                        
+                        if (fabricObj) {
+                            canvas.add(fabricObj);
+                        }
+                    });
+                    
+                    templateList.remove();
+                    updateLayers();
+                    logHistory();
+                });
+                
+                templateList.appendChild(item);
+            });
+            
+            // Position the template list near the button
+            const button = document.getElementById('load-templates');
+            const rect = button.getBoundingClientRect();
+            templateList.style.left = `${rect.left}px`;
+            templateList.style.top = `${rect.bottom + 5}px`;
+            
+            document.body.appendChild(templateList);
+            
+            // Close when clicking outside
+            setTimeout(() => {
+                const clickHandler = function(e) {
+                    if (!templateList.contains(e.target)) {
+                        templateList.remove();
+                        document.removeEventListener('click', clickHandler);
+                    }
+                };
+                document.addEventListener('click', clickHandler);
+            }, 0);
+        }
+
+        // Mobile-specific functionality
+        function setupMobileControls() {
+            if (window.innerWidth <= 767) {
+                // Create mobile control buttons
+                const mobileControls = document.createElement('div');
+                mobileControls.className = 'mobile-controls';
+                
+                mobileControls.innerHTML = `
+                    <button class="mobile-control-btn" id="toggle-toolbar">
+                        <i class="fas fa-tools"></i>
+                    </button>
+                    <button class="mobile-control-btn" id="toggle-properties">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                    <button class="mobile-control-btn" id="mobile-export">
+                        <i class="fas fa-download"></i>
+                    </button>
+                `;
+                
+                document.body.appendChild(mobileControls);
+                
+                // Toggle panels
+                document.getElementById('toggle-toolbar').addEventListener('click', function() {
+                    const toolbar = document.querySelector('.toolbar');
+                    toolbar.style.display = toolbar.style.display === 'none' ? 'block' : 'none';
+                });
+                
+                document.getElementById('toggle-properties').addEventListener('click', function() {
+                    const props = document.querySelector('.properties-panel');
+                    props.style.display = props.style.display === 'none' ? 'block' : 'none';
+                });
+                
+                // Export button
+                document.getElementById('mobile-export').addEventListener('click', function() {
+                    document.getElementById('export-png').click();
+                });
+                
+                // Adjust canvas size for mobile
+                function resizeCanvasForMobile() {
+                    const container = document.querySelector('.canvas-container');
+                    const maxWidth = container.clientWidth - 20;
+                    const maxHeight = window.innerHeight - 150; // Account for headers/footers
+                    
+                    canvas.setWidth(maxWidth);
+                    canvas.setHeight(maxHeight);
+                    canvas.renderAll();
+                }
+                
+                window.addEventListener('resize', resizeCanvasForMobile);
+                resizeCanvasForMobile();
+            }
+        }
+
+        // Make canvas responsive
+        function handleCanvasResize() {
+            const container = document.querySelector('.canvas-container');
+            
+            if (window.innerWidth <= 767) {
+                // Mobile - use full width with padding
+                const maxWidth = container.clientWidth - 20;
+                const maxHeight = window.innerHeight - 150;
+                canvas.setWidth(maxWidth);
+                canvas.setHeight(maxHeight);
+            } else {
+                // Desktop - maintain aspect ratio but fit container
+                const containerWidth = container.clientWidth - 40;
+                const containerHeight = container.clientHeight - 40;
+                const aspectRatio = 800 / 600; // Original canvas aspect ratio
+                
+                let newWidth, newHeight;
+                
+                if (containerWidth / containerHeight > aspectRatio) {
+                    newHeight = containerHeight;
+                    newWidth = containerHeight * aspectRatio;
+                } else {
+                    newWidth = containerWidth;
+                    newHeight = containerWidth / aspectRatio;
+                }
+                
+                canvas.setWidth(newWidth);
+                canvas.setHeight(newHeight);
+            }
+            
+            canvas.renderAll();
+        }
+
+        // Event listeners
+        document.getElementById('load-templates').addEventListener('click', loadTemplates);
+        document.getElementById('undo-btn').addEventListener('click', undo);
+        document.getElementById('redo-btn').addEventListener('click', redo);
+        document.getElementById('toggle-toolbar').addEventListener('click', function() {
+            const toolbar = document.querySelector('.toolbar');
+            toolbar.style.display = toolbar.style.display === 'none' ? 'block' : 'none';
+        });
+        document.getElementById('toggle-properties').addEventListener('click', function() {
+            const props = document.querySelector('.properties-panel');
+            props.style.display = props.style.display === 'none' ? 'block' : 'none';
+        });
+        
+        canvas.on('object:selected', function() {
+            updatePropertiesPanel();
+            updateLayers();
+        });
+        
+        canvas.on('object:modified', function() {
+            updatePropertiesPanel();
+            updateLayers();
+        });
+        
+        canvas.on('selection:cleared', function() {
+            updatePropertiesPanel();
+            updateLayers();
+        });
+        
+        // Initialize
+        updateUndoRedoButtons();
+        setupMobileControls();
+        handleCanvasResize();
+    </script>
+</body>
+</html>
